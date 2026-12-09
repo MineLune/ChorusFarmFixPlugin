@@ -1,0 +1,10 @@
+name: ChorusFarmFixPlugin
+version: '${version}'
+main: io.github.minelune.chorusfarmfix.plugin.ChorusFarmFixPlugin
+api-version: '1.16'
+authors: [MineLune]
+description: 还原 MC-113809：用 0-tick 装置替换紫颂花底部方块时，紫颂花立即生长一格（ChorusFarmFix 的服务端实现）
+website: https://github.com/MineLune/ChorusFarmFixPlugin
+
+# 说明：
+# 本插件只使用 1.16 就已存在的 Bukkit API，可在 Spigot / Paper / PurPur 1.16 ~ 最新版本上运行。

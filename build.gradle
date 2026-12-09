@@ -1,0 +1,60 @@
+plugins {
+	id 'java'
+}
+
+group = project.maven_group
+version = project.plugin_version
+
+repositories {
+	maven {
+		name = 'papermc'
+		url = 'https://repo.papermc.io/repository/maven-public/'
+	}
+	mavenCentral()
+}
+
+dependencies {
+	// 只用于编译，不会被打进插件 jar
+	compileOnly "io.papermc.paper:paper-api:${project.paper_api_version}"
+}
+
+// Paper API 26.x 的模块元数据声明了 org.gradle.jvm.version=25，
+// 而本工程为了让插件能跑在 1.16（Java 8）上用 --release 8 编译，
+// 会让 Gradle 按 JVM 8 去挑选依赖变体从而解析失败，这里显式放开该属性。
+configurations.named('compileClasspath') {
+	attributes {
+		attribute(org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+	}
+}
+
+java {
+	// 说明：Paper API 26.x 要求 JVM 25，所以这里不设置 targetCompatibility（避免 Gradle 变体解析被降到 8）。
+	// 插件自身的字节码由下面的 options.release = 8 控制，兼容 1.16 时代的 Java 8 运行环境。
+	withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 8
+}
+
+processResources {
+	def props = [version: project.version]
+	inputs.properties props
+	filteringCharset 'UTF-8'
+
+	filesMatching('plugin.yml') {
+		expand props
+	}
+}
+
+jar {
+	archiveBaseName = 'ChorusFarmFixPlugin'
+	manifest {
+		attributes(
+				'Implementation-Title': 'ChorusFarmFixPlugin',
+				'Implementation-Version': project.version,
+				'Implementation-Vendor': 'MineLune'
+		)
+	}
+}
